@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velora | Smart Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #100c24, #21143d, #352052);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    color: white;
+    overflow-x: hidden;
+}
+
+body::before, body::after {
+    content: "";
+    position: fixed;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: -1;
+}
+
+body::before {
+    background: #a855f7;
+    top: 5%;
+    left: 8%;
+}
+
+body::after {
+    background: #ec4899;
+    bottom: 5%;
+    right: 8%;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 25px;
+    align-items: center;
+}
+
+.calculator {
+    padding: 30px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(25px);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: #d8a5ff;
+}
+
+.tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #d6b8f8;
+    background: rgba(255,255,255,0.1);
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.display {
+    background: rgba(0,0,0,0.22);
+    border-radius: 20px;
+    padding: 25px 20px;
+    min-height: 125px;
+    margin-bottom: 20px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.previous {
+    color: #b9a7cc;
+    font-size: 14px;
+    min-height: 25px;
+    overflow-wrap: anywhere;
+}
+
+.current {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    border: none;
+    height: 65px;
+    border-radius: 17px;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 500;
+    cursor: pointer;
+    color: white;
+    background: rgba(255,255,255,0.09);
+    transition: 0.25s ease;
+}
+
+button:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+.utility {
+    color: #d9b5ff;
+    background: rgba(168,85,247,0.17);
+}
+
+.operator {
+    background: rgba(236,72,153,0.2);
+    color: #ffb8dd;
+}
+
+.equal {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    box-shadow: 0 7px 20px rgba(168,85,247,0.25);
+}
+
+.equal:hover {
+    background: linear-gradient(135deg, #c084fc, #f472b6);
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.history {
+    padding: 25px;
+    border-radius: 28px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    min-height: 400px;
+}
+
+.history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.history h3 {
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.clear-history {
+    font-size: 11px;
+    color: #e9b9ff;
+    background: transparent;
+    height: auto;
+    padding: 5px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 13px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.07);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.history-item small {
+    display: block;
+    color: #bba9ce;
+    margin-bottom: 5px;
+}
+
+.history-item strong {
+    color: #e7c5ff;
+    font-size: 16px;
+}
+
+.empty {
+    text-align: center;
+    color: #a99ab9;
+    font-size: 13px;
+    margin-top: 80px;
+}
+
+.footer {
+    text-align: center;
+    color: #a99ab9;
+    font-size: 10px;
+    margin-top: 25px;
+    letter-spacing: 1px;
+}
+
+@media(max-width: 750px) {
+    .container {
+        grid-template-columns: 1fr;
+        max-width: 430px;
+    }
+    .history {
+        min-height: 180px;
+    }
+    .empty {
+        margin-top: 30px;
+    }
+}
+
+@media(max-width: 380px) {
+    .calculator {
+        padding: 18px;
+    }
+    .buttons {
+        gap: 8px;
+    }
+    button {
+        height: 57px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="calculator">
+
+        <div class="top">
+            <div class="logo">CALCI<span>.</span></div>
+            <div class="tag">SMART CALCULATOR</div>
+        </div>
+
+        <div class="display">
+            <div class="previous" id="previous"></div>
+            <div class="current" id="current">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="utility" data-action="clear">AC</button>
+            <button class="utility" data-action="delete">DEL</button>
+            <button class="utility" data-action="percent">%</button>
+            <button class="operator" data-value="/">÷</button>
+
+            <button data-value="7">7</button>
+            <button data-value="8">8</button>
+            <button data-value="9">9</button>
+            <button class="operator" data-value="*">×</button>
+
+            <button data-value="4">4</button>
+            <button data-value="5">5</button>
+            <button data-value="6">6</button>
+            <button class="operator" data-value="-">−</button>
+
+            <button data-value="1">1</button>
+            <button data-value="2">2</button>
+            <button data-value="3">3</button>
+            <button class="operator" data-value="+">+</button>
+
+            <button class="zero" data-value="0">0</button>
+            <button data-value=".">.</button>
+            <button class="equal" data-action="calculate">=</button>
+        </div>
+
+        <div class="footer">DESIGNED WITH LOVE!</div>
+    </div>
+
+    <div class="history">
+
+        <div class="history-head">
+            <h3>Recent Activity</h3>
+            <button class="clear-history" id="clearHistory">Clear all</button>
+        </div>
+
+        <div class="history-list" id="historyList">
+            <div class="empty">Your calculations will appear here ✨</div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const current = document.getElementById("current");
+const previous = document.getElementById("previous");
+const historyList = document.getElementById("historyList");
+
+let expression = "";
+let history = [];
+
+function updateDisplay() {
+    current.textContent = expression || "0";
+}
+
+function addValue(value) {
+    if (expression === "Error") expression = "";
+
+    if ("+-*/".includes(value)) {
+        if (!expression) {
+            if (value === "-") expression = "-";
+            else return;
+        } else if ("+-*/".includes(expression.slice(-1))) {
+            expression = expression.slice(0, -1) + value;
+        } else {
+            expression += value;
+        }
+    } else if (value === ".") {
+        const number = expression.split(/[+\-*/]/).pop();
+        if (number.includes(".")) return;
+        expression += number === "" ? "0." : ".";
+    } else {
+        expression += value;
+    }
+
+    updateDisplay();
+}
+
+function clearAll() {
+    expression = "";
+    previous.textContent = "";
+    updateDisplay();
+}
+
+function deleteLast() {
+    expression = expression === "Error" ? "" : expression.slice(0, -1);
+    updateDisplay();
+}
+
+function calculate() {
+    if (!expression || expression === "Error") return;
+
+    try {
+        if (!/^[0-9+\-*/.() ]+$/.test(expression)) throw Error();
+
+        const result = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(result)) throw Error();
+
+        const formatted = Number(result.toPrecision(12)).toString();
+
+        previous.textContent = expression + " =";
+        history.unshift({
+            expression: expression,
+            result: formatted
+        });
+
+        renderHistory();
+        expression = formatted;
+        updateDisplay();
+
+    } catch {
+        current.textContent = "Error";
+        expression = "Error";
+    }
+}
+
+function percentage() {
+    if (!expression) return;
+
+    try {
+        const result = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(result)) throw Error();
+
+        expression = String(Number((result / 100).toPrecision(12)));
+        updateDisplay();
+    } catch {
+        current.textContent = "Error";
+        expression = "Error";
+    }
+}
+
+function renderHistory() {
+    historyList.innerHTML = "";
+
+    if (history.length === 0) {
+        historyList.innerHTML =
+            '<div class="empty">Your calculations will appear here ✨</div>';
+        return;
+    }
+
+    history.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const small = document.createElement("small");
+        small.textContent = item.expression + " =";
+
+        const strong = document.createElement("strong");
+        strong.textContent = item.result;
+
+        div.append(small, strong);
+        historyList.appendChild(div);
+    });
+}
+
+document.querySelector(".buttons").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    const value = btn.dataset.value;
+
+    if (action === "clear") clearAll();
+    else if (action === "delete") deleteLast();
+    else if (action === "calculate") calculate();
+    else if (action === "percent") percentage();
+    else if (value !== undefined) addValue(value);
+});
+
+document.getElementById("clearHistory").addEventListener("click", () => {
+    history = [];
+    renderHistory();
+});
+
+document.addEventListener("keydown", e => {
+    if (/^[0-9.+\-*/]$/.test(e.key)) {
+        addValue(e.key);
+    } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+    } else if (e.key === "Backspace") {
+        deleteLast();
+    } else if (e.key === "Escape") {
+        clearAll();
+    } else if (e.key === "%") {
+        percentage();
+    }
+});
+</script>
+
+</body>
+</html>
